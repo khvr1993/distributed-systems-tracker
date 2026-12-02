@@ -470,53 +470,58 @@ export const SESSION_REFS = {
     'Trace a KGS crash (standby replica + in-memory key batch cache) and a viral short-URL stampede (singleflight + CDN edge caching).',
   ],
 
-  // Week 22 — Capstone 2: Distributed KV + Queue
+  // Week 22 — Advanced Consensus & Coordination
   'w22-mon': [
-    'Raft & Write-Ahead Log Architecture',
-    'https://raft.github.io/',
-    'Combine Weeks 4–5: design a partitioned KV engine where each shard runs Raft consensus over a WAL + MemTable + SSTable store.',
+    'Raft: In Search of Understandable Consensus (paper)',
+    'https://raft.github.io/raft.pdf',
+    'The log matching property lets followers truncate conflicting suffixes on AppendEntries; an entry commits once a majority stores it, and snapshots plus log compaction stop the log growing without bound.',
   ],
   'w22-tue': [
-    'System Design: Consistent Hashing & Quorums',
-    `${KPS}#consistent-hashing`,
-    'Route keys across shard groups using consistent hashing with virtual nodes and tunable replication quorums for read/write availability.',
+    'Ongardie: Consensus — Bridging Theory and Practice (Raft dissertation)',
+    'https://github.com/ongardie/dissertation',
+    'Joint consensus switches a cluster between old and new configurations only when both majorities agree; leader leases and ReadIndex give linearizable reads without a log write.',
   ],
   'w22-wed': [
-    'System Design: Message Queues & Kafka',
-    `${KPS}#message-queues`,
-    'Layer a durable queue abstraction on top of partitioned logs with visibility timeouts, consumer-group offsets, DLQs, and backpressure.',
+    'Patterns of Distributed Systems: Quorum',
+    'https://martinfowler.com/articles/patterns-of-distributed-systems/quorum.html',
+    'Zab and Viewstamped Replication reach the same goal as Raft with different primary-recovery and reconfiguration machinery; flexible quorums show that only leader election needs a majority.',
+  ],
+  'w22-thu': [
+    'Chain Replication (van Renesse & Schneider, OSDI 2004)',
+    'https://www.cs.cornell.edu/home/rvr/papers/OSDI04.pdf',
+    'Chain replication gets high-throughput reads from the tail; CRAQ adds version numbers so every replica can serve reads. BFT needs 3f + 1 replicas to tolerate f faulty nodes.',
   ],
   'w22-fri': [
-    'Raft Consensus & Rebalance Storms',
-    'https://raft.github.io/',
-    'Inject a node crash mid-rebalance and verify fencing terms prevent stale shard leaders from serving split-brain writes.',
+    'Patterns of Distributed Systems: Follower Reads',
+    'https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html',
+    'A deposed leader can keep serving stale reads until it learns of the newer term; leases bound that window and clock skew is exactly what breaks the bound.',
   ],
 
-  // Week 23 — Capstone 3: Notification System
+  // Week 23 — Advanced Transactions & Consistency
   'w23-mon': [
-    'System Design Interviews & Message Brokers',
-    `${KPS}#message-brokers`,
-    'Scope multi-channel delivery (push, SMS, email, in-app), throughput estimates, user-preference schemas, and non-blocking send APIs.',
+    'Jepsen: Snapshot Isolation',
+    'https://jepsen.io/consistency/models/snapshot-isolation',
+    'Snapshot isolation gives each transaction a consistent read view and stops lost updates via first-committer-wins, but two transactions reading a shared predicate can still violate invariants (write skew).',
   ],
   'w23-tue': [
-    'System Design: Publish-Subscribe & Queues',
-    `${KPS}#publish-subscribe`,
-    'Separate critical transactional alerts from bulk marketing via priority Kafka topics/queues, template rendering workers, and preference checks.',
+    'Serializable Snapshot Isolation in PostgreSQL (VLDB 2012)',
+    'https://drkp.net/papers/ssi-vldb12.pdf',
+    'SSI adds read-write dependency tracking to snapshot isolation so dangerous cycles abort; MVCC keeps old versions for readers while 2PL locks up front and OCC validates at commit.',
   ],
   'w23-wed': [
-    'System Design: Long Polling, WebSockets, SSE & Idempotency',
-    `${KPS}#long-polling-websockets-server-sent-events-sse`,
-    'Deliver in-app alerts over WebSockets/SSE and external pushes via APNs/FCM workers with idempotent deduplication keys and DLQs.',
+    "Spanner: Google's Globally-Distributed Database",
+    'https://research.google/pubs/spanner-googles-globally-distributed-database/',
+    'Calvin pre-orders transactions through a replicated log; Spanner waits out TrueTime uncertainty to commit externally consistently; Percolator locks column versions on top of Bigtable.',
   ],
   'w23-thu': [
-    'System Design: Rate Limiting, Circuit Breaker & SLOs',
-    `${KPS}#rate-limiting`,
-    'Protect downstream SMS/email providers with circuit breakers, enforce per-user anti-spam rate caps, and track delivery-latency SLIs.',
+    'CRDTs — Conflict-free Replicated Data Types',
+    'https://crdt.tech',
+    'Hybrid logical clocks keep physical time close while ordering events by causality; CRDTs (counters, sets, registers) merge concurrent updates without coordination.',
   ],
   'w23-fri': [
-    'Martin Fowler: Circuit Breaker & Retry Storms',
-    'https://martinfowler.com/bliki/CircuitBreaker.html',
-    'Handle a third-party SMS/push provider outage cleanly: trip the breaker, spill to fallback providers or delayed retry queues, and avoid thundering retries.',
+    'PostgreSQL: Transaction Isolation',
+    'https://www.postgresql.org/docs/current/transaction-iso.html',
+    'Under snapshot isolation two customers can each buy the last ticket because each reads a count no write conflicts with; explicit row locks or serializable mode are the fix.',
   ],
 
   // Week 24 — Capstone 4: WhatsApp & Twitter
@@ -600,6 +605,23 @@ export const SESSION_REFS = {
     'Identify your weakest 2 phases from the 26-week log and map a focused next-6-month deep dive (papers, production builds, or AI/eval systems).',
   ],
 };
+// Optional primary sources, shown as a second link in the study guide. [title, url]
+export const PAPER_REFS = {
+  'w3-fri': ['Amazon Dynamo (SOSP 2007)', 'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf'],
+  'w4-tue': ['Raft (RFC 2014)', 'https://raft.github.io/raft.pdf'],
+  'w5-tue': ['Bigtable (OSDI 2006) — origin of SSTables', 'https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf'],
+  'w12-mon': ['ZooKeeper: Wait-free Coordination (ATC 2010)', 'https://www.usenix.org/legacy/events/atc10/tech/full_papers/Hunt.pdf'],
+  'w12-tue': ['Chubby: A Lock Service for Loosely-Coupled Systems', 'https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/'],
+  'w17-mon': ["Google SRE Book: Monitoring Distributed Systems", 'https://sre.google/sre-book/monitoring-distributed-systems/'],
+  'w22-tue': ['Patterns of Distributed Systems: Lease', 'https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html'],
+  'w22-wed': ['Flexible Paxos: Quorum Intersection Revisited', 'https://fpaxos.github.io/'],
+  'w22-thu': ['Byzantine fault tolerance (overview)', 'https://en.wikipedia.org/wiki/Byzantine_fault'],
+  'w22-fri': ['Kleppmann: How to do Distributed Locking', 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html'],
+  'w23-mon': ['A Critique of ANSI SQL Isolation Levels', 'https://arxiv.org/abs/cs/0701157'],
+  'w23-tue': ['Jepsen: Strict Serializability', 'https://jepsen.io/consistency/models/strict-serializable'],
+  'w23-wed': ['Percolator: Incremental Processing at Google', 'https://research.google/pubs/large-scale-incremental-processing-using-distributed-transactions-and-notifications/'],
+  'w23-thu': ['Logical Physical Clocks (HLC)', 'https://cse.buffalo.edu/tech-reports/2014-04.pdf'],
+};
 
 export function buildStudyGuide(item) {
   const entry = SESSION_REFS[item.id];
@@ -622,13 +644,16 @@ export function buildStudyGuide(item) {
     modeGoal = 'Let me teach this topic back to you from scratch, then probe every hand-wavy claim or missing edge case with targeted follow-up questions.';
   }
 
+  const paper = PAPER_REFS[item.id];
+
   const prompt = [
     `Use the socratic-tutor skill to teach me Week ${item.week} (${item.weekTitle}): ${item.text}.`,
     `If your agent supports skills, invoke /socratic-tutor first. If the skill is unavailable, act as a Socratic tutor: ask one question at a time and wait for my answer.`,
     `Core focus: ${refSummary}`,
     `Reference: ${refUrl}`,
+    paper ? `Primary source: ${paper[0]} — ${paper[1]}` : '',
     `Guidance: ${modeGoal}`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 
-  return { refTitle, refUrl, refSummary, prompt };
+  return { refTitle, refUrl, refSummary, paperTitle: paper?.[0] || '', paperUrl: paper?.[1] || '', prompt };
 }

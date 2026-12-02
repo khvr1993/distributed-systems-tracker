@@ -468,52 +468,56 @@ export const FLASHCARDS = {
     'Requirements: short links, redirects in milliseconds, analytics. Estimate: reads dominate massively. Data model: short key to long URL, created at. API: create, redirect. High-level: app servers, key service, sharded DB, cache. Bottlenecks: key generation and hot links, solved with a standby, caching, and coalescing.',
   ],
 
-  // Week 22 — Capstone 2: Distributed KV + Queue
+  // Week 22 — Advanced Consensus & Coordination
   'w22-mon': [
-    'How do Raft and an LSM store fit together in one shard?',
-    'Each shard is a Raft group: the leader appends writes to its log (which doubles as the WAL), replicates them, and applies committed entries to the memtable, which flushes to sorted files. The log is both consensus and storage.',
+    'Why can a Raft follower safely delete a conflicting log suffix?',
+    'AppendEntries carries the previous entry index and term; if a follower has a different entry there, its leader must have been stale, so it overwrites with the current leader entries. An entry commits only when stored on a majority and every earlier entry is committed too.',
   ],
   'w22-tue': [
-    'How do quorums and consistent hashing interact in a sharded KV store?',
-    'Consistent hashing decides which shard group owns a key; within that group, read and write quorums decide how many replicas must respond. The two are independent knobs: routing versus consistency.',
+    'How does Raft change cluster membership without ever having two quorums that disagree?',
+    'It switches to a joint configuration where any decision needs a majority of both the old and new sets, then drops the old set once the joint config commits. Leader leases and ReadIndex let a leader serve linearizable reads without writing to the log.',
   ],
   'w22-wed': [
-    'What turns a partitioned log into a queue?',
-    'Visibility timeouts (offsets advance only on acknowledge), consumer groups so each message reaches one worker per group, dead-letter topics for repeated failures, and bounded lag for backpressure.',
+    'What do Zab, Viewstamped Replication, and flexible quorums tell you that Raft does not?',
+    'They show the design space: Zab recovers the primary first and then the log, VR invented primary-backup view changes, and flexible quorums prove only leader election needs a majority, so other quorums can shrink.',
+  ],
+  'w22-thu': [
+    'Why does chain replication read from the tail, and why does BFT need 3f + 1 replicas?',
+    'The tail holds every committed write, so reads need no quorum; CRAQ adds versions so every replica reads safely. Byzantine nodes can lie, so you need enough correct replicas to outvote faulty ones in two overlapping majorities, which works out to 3f + 1.',
   ],
   'w22-fri': [
-    'During a mid-rebalance crash, what stops a stale shard leader from serving writes?',
-    'Raft terms act as fencing: the new leader has a higher term, and any write from the old leader is rejected by followers and by the routing layer.',
+    'A leader is deposed but its lease has not expired. Can it still serve a stale read?',
+    'Only if clock skew stretches its lease beyond the real bound. Correctness comes from assuming bounded drift; fencing tokens and ReadIndex are the tools that make this assumption safe.',
   ],
   'w22-sun': [
-    'How do the pieces from Weeks 4 to 10 compose into one distributed KV plus queue?',
-    'Each shard is a Raft group over an LSM store; consistent hashing routes keys to shards with quorum reads and writes; a queue layer on partitioned logs handles leases, consumer groups, and dead letters; health checks and fencing terms make failover safe.',
+    'How do snapshots, joint consensus, and leases each protect a Raft cluster in a different way?',
+    'Snapshots bound log growth and let lagging followers catch up; joint consensus makes membership changes safe; leases bound how long a deposed leader can keep answering reads. They cover storage, configuration, and read staleness.',
   ],
 
-  // Week 23 — Capstone 3: Notification System
+  // Week 23 — Advanced Transactions & Consistency
   'w23-mon': [
-    'Why must the notification send API be non-blocking?',
-    'The caller (say, the order service) cannot wait on SMS or push providers. It enqueues a message and returns; workers handle templates, preferences, and delivery asynchronously.',
+    'What is write skew, and why does snapshot isolation allow it?',
+    'Two transactions read a predicate (say, at least one doctor on call), each updates a different row, and both commit because no write conflicts. Snapshot isolation blocks lost updates on the same row but not on shared predicates.',
   ],
   'w23-tue': [
-    'How do you stop bulk marketing from delaying transactional alerts?',
-    'Separate priority topics or queues: critical alerts get their own fast lane and workers; marketing uses a lower-concurrency lane so a backlog there never blocks the critical path.',
+    'How does serializable snapshot isolation detect write skew without blocking writers?',
+    'It tracks read-write dependencies between concurrent transactions and aborts when they form a dangerous cycle where each transaction read what the other wrote. MVCC keeps versions, 2PL locks early, and OCC validates at commit.',
   ],
   'w23-wed': [
-    'How do you avoid delivering the same notification twice?',
-    'Attach a deduplication key per event; delivery workers and device gateways drop duplicates, and failed sends go to a dead-letter queue instead of blind retries.',
+    'Compare Calvin, Spanner, and Percolator on how they order a distributed transaction.',
+    'Calvin pre-orders through a replicated log, Spanner uses TrueTime uncertainty to commit at a globally ordered timestamp, and Percolator takes per-key locks on Bigtable versions with a coordinator transaction. Sequence: deterministic, clock-based, and lock-based ordering.',
   ],
   'w23-thu': [
-    'What protects downstream SMS and email providers from your traffic?',
-    'Circuit breakers that trip on provider errors, per-user anti-spam rate caps, and delivery-latency indicators so you notice degradation before users do.',
+    'What problem does a hybrid logical clock solve, and when do you want a CRDT?',
+    'HLC keeps timestamps close to physical time while ordering events by causality, even across machines. CRDTs let replicas merge concurrent updates (counters, sets) without coordination, which suits offline-first and multi-leader setups.',
   ],
   'w23-fri': [
-    'An SMS provider goes down for twenty minutes. Walk through a clean response.',
-    'The breaker trips so calls fail fast, pending sends spill to fallback providers or a delayed retry queue, and retry jitter prevents a thundering herd when the provider recovers.',
+    'Two customers each buy the last ticket under snapshot isolation. How do you stop it?',
+    'Either take explicit row locks (SELECT FOR UPDATE on the inventory row) so the second reader blocks, or use serializable mode so the dependency cycle aborts one transaction.',
   ],
   'w23-sun': [
-    'How do you send a million notifications without waking the wrong person twice?',
-    'A non-blocking API into priority queues, preference and template workers, per-user rate limits and dedup keys, circuit breakers around providers, and delivery metrics.',
+    'How do snapshot isolation, SSI, and distributed commit models fit into one mental model of consistency?',
+    'Snapshot isolation gives a stable read view with weak write guarantees; SSI adds dependency checks for true serializability; Calvin, Spanner, and Percolator each order cross-node transactions differently. Pick by invariant strength, latency, and clock trust.',
   ],
 
   // Week 24 — Capstone 4: WhatsApp & Twitter
@@ -575,7 +579,7 @@ export const FLASHCARDS = {
   ],
   'w26-tue': [
     'Summarize the six phases in one sentence each.',
-    'Foundations: networks, RPC, time. Data: storage, replication, partitioning, transactions. Messaging: queues, streaming, scheduling, coordination. Reliability: failures, retries, idempotency, performance, limits. Ops: observability, deployment, recovery, security. Integration: capstones and design.',
+    'Foundations: networks, RPC, time. Data: storage, replication, partitioning, transactions. Messaging: queues, streaming, scheduling, coordination. Reliability: failures, retries, idempotency, performance, limits. Ops: observability, deployment, recovery, security. Advanced: consensus depth, transactions, then capstones and design.',
   ],
   'w26-wed': [
     'What belongs in your personal distributed systems playbook?',

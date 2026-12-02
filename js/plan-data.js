@@ -63,9 +63,9 @@ export const PHASES = [
   },
   {
     id: 'integration',
-    name: 'Integration & System Design',
+    name: 'Advanced Topics & System Design',
     weeks: [21, 22, 23, 24, 25, 26],
-    goal: 'Capstones, Uber-scale designs, and final review.',
+    goal: 'Graduate-level consensus and transactions, then capstones, case studies, and final review.',
   },
 ];
 
@@ -283,23 +283,24 @@ export const WEEKS = [
   },
   {
     week: 22,
-    title: 'Capstone 2 — Distributed KV + Queue',
+    title: 'Advanced Consensus & Coordination',
     days: {
-      mon: 'Capstone 2 — KV Store: requirements, estimation, Raft leader election, WAL + SSTables',
-      tue: 'Capstone 2 — KV Store: consistent hashing sharding, replication & read/write quorums',
-      wed: 'Capstone 2 — Distributed Queue: visibility timeout, DLQ, consumer groups & backpressure',
-      fri: 'Failure: Split-brain / rebalance storm during node failure',
+      mon: 'Raft in depth: log matching property, commit rules, snapshots and log compaction',
+      tue: 'Raft membership changes (joint consensus), leader leases and linearizable reads (ReadIndex)',
+      wed: 'Beyond Raft: Zab, Viewstamped Replication, flexible quorums',
+      thu: 'Chain replication and CRAQ; Byzantine fault tolerance intuition (3f + 1)',
+      fri: 'Failure: Stale leader serves a read after its lease expires',
     },
   },
   {
     week: 23,
-    title: 'Capstone 3 — Notification System',
+    title: 'Advanced Transactions & Consistency',
     days: {
-      mon: 'Capstone 3 — Notification System: requirements, estimation, data model, APIs',
-      tue: 'Capstone 3 — Fanout, priority queues, Kafka ingestion, templates & user preferences',
-      wed: 'Capstone 3 — Real-time delivery (WebSockets/SSE/APNs/FCM), retries, DLQ & idempotency',
-      thu: 'Capstone 3 — Per-user/channel rate limiting, circuit breakers & observability',
-      fri: 'Failure: Provider outage / notification retry storm',
+      mon: 'Isolation in practice: snapshot isolation, lost updates, write skew',
+      tue: 'Serializable snapshot isolation (SSI), MVCC internals, 2PL vs OCC',
+      wed: 'Distributed transactions: Calvin, Spanner TrueTime, Percolator',
+      thu: 'Hybrid logical clocks (HLC); CRDTs and conflict-free merging',
+      fri: 'Failure: Write skew in a ticket-inventory system under snapshot isolation',
     },
   },
   {
@@ -352,7 +353,7 @@ export function getItems() {
     const days = { ...week.days };
 
     if (!days.sun && week.week < 26) {
-      days.sun = week.week >= 21 && week.week <= 24
+      days.sun = week.week === 21
         ? `Teach-back (${DAILY_MINUTES} min): walk through your capstone design and defend its tradeoffs.`
         : `Teach-back (${DAILY_MINUTES} min): explain “${week.title}” like you are teaching a new grad.`;
     }

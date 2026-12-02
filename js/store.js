@@ -1,5 +1,6 @@
 import { nextMonday } from './util.js';
 import { emptyFlashState, sanitizeFlashState, FLASHCARDS } from './flashcards.js';
+import { DEFAULT_PACE, isPace } from './schedule.js';
 
 const FLASHCARD_IDS = new Set(Object.keys(FLASHCARDS));
 
@@ -15,7 +16,7 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const NOTE_MAX_LENGTH = 500;
 
 export function defaultSettings() {
-  return { startDate: nextMonday(), weekdayTime: '07:30', weekendTime: '10:00' };
+  return { startDate: nextMonday(), pace: DEFAULT_PACE, weekdayTime: '07:30', weekendTime: '10:00' };
 }
 
 function readJSON(key) {
@@ -36,11 +37,12 @@ function writeJSON(key, value) {
   }
 }
 
-function sanitizeSettings(stored) {
+export function sanitizeSettings(stored) {
   const fallback = defaultSettings();
   if (!stored || typeof stored !== 'object') return fallback;
   return {
     startDate: DATE_RE.test(stored.startDate) ? stored.startDate : fallback.startDate,
+    pace: isPace(stored.pace) ? stored.pace : fallback.pace,
     weekdayTime: TIME_RE.test(stored.weekdayTime) ? stored.weekdayTime : fallback.weekdayTime,
     weekendTime: TIME_RE.test(stored.weekendTime) ? stored.weekendTime : fallback.weekendTime,
   };

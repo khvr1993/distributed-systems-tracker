@@ -1,6 +1,6 @@
 import { DAY_LABELS, getItems } from '../js/plan-data.js';
 import { FLASHCARDS } from '../js/flashcards.js';
-import { addDays } from '../js/util.js';
+import { buildSchedule } from '../js/schedule.js';
 
 const topic = (process.env.NTFY_TOPIC || '').trim();
 const startDate = (process.env.START_DATE || '').trim();
@@ -28,9 +28,9 @@ function offsetMinutes(value) {
 const localNow = new Date(Date.now() + offsetMinutes(tzOffset) * 60_000);
 const today = localNow.toISOString().slice(0, 10);
 
-const due = getItems().filter(
-  (item) => addDays(startDate, (item.week - 1) * 7 + item.dayOffset) === today,
-);
+const items = getItems();
+const schedule = buildSchedule(items, { startDate, pace: (process.env.PACE || '').trim() });
+const due = items.filter((item) => schedule.get(item.id) === today);
 
 if (!due.length) {
   console.log(`No sessions scheduled for ${today}.`);

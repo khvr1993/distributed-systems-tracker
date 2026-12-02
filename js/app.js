@@ -29,6 +29,7 @@ import {
   loadSnapshot,
   markBackupExported,
   saveSnapshot,
+  sanitizeSettings,
   sanitizeProgress,
   NOTE_MAX_LENGTH,
 } from './store.js';
@@ -45,6 +46,7 @@ import {
   todayStr,
 } from './util.js';
 import { generateICS } from './ics.js';
+import { PACES, buildSchedule, paceById, scheduleSummary, dailyLoad } from './schedule.js';
 
 const ALL_ITEMS = getItems();
 const ITEM_BY_ID = new Map(ALL_ITEMS.map((item) => [item.id, item]));
@@ -71,6 +73,8 @@ const state = {
   flash: loadFlash(),
   tab: initialTab,
 };
+
+let SCHEDULE = buildSchedule(ALL_ITEMS, state.settings);
 
 const ui = {
   openWeeks: new Set(),
@@ -120,7 +124,13 @@ function updateThemeLabel() {
 /* ---------- helpers ---------- */
 
 function dateFor(item) {
-  return addDays(state.settings.startDate, (item.week - 1) * 7 + item.dayOffset);
+  return SCHEDULE.get(item.id);
+}
+
+function setSettings(next) {
+  state.settings = sanitizeSettings(next);
+  saveSettings(state.settings);
+  SCHEDULE = buildSchedule(ALL_ITEMS, state.settings);
 }
 
 function lastPlanDate() {
@@ -128,9 +138,19 @@ function lastPlanDate() {
 }
 
 function currentWeekNumber() {
-  const diff = daysBetween(state.settings.startDate, todayStr());
-  if (diff < 0) return 1;
-  return Math.min(26, Math.floor(diff / 7) + 1);
+  const today = todayStr();
+  let week = 1;
+  for (const item of ALL_ITEMS) {
+    if (dateFor(item) > today) break;
+    week = item.week;
+  }
+  return week;
+}
+
+function paceNote() {
+  const summary = scheduleSummary(SCHEDULE);
+  const pace = paceById(state.settings.pace);
+  return `${pace.note} · ends ${formatFull(summary.end)} · ${summary.studyDays} study days · ${dailyLoad(pace)} a day`;
 }
 
 function isDone(id) {
@@ -249,6 +269,10 @@ function taskCard(item, options = {}) {
             <span>Reference: ${escapeHTML(item.refTitle)}</span>
             <span aria-hidden="true">↗</span>
           </a>
+          ${item.paperUrl ? `<a class="guide-link" href="${escapeHTML(item.paperUrl)}" target="_blank" rel="noopener noreferrer">
+            <span>Paper: ${escapeHTML(item.paperTitle)}</span>
+            <span aria-hidden="true">↗</span>
+          </a>` : ''}
           <div class="guide-prompt-head">
             <span class="eyebrow" style="margin:0">socratic-tutor prompt</span>
             <button class="btn guide-copy" type="button" data-copy-prompt="${item.id}">Copy prompt</button>
@@ -439,7 +463,7 @@ function renderToday() {
       </div>
       <div class="card pad-card">
         <h3>Prep while you wait</h3>
-        <p class="sub">Protect ${DAILY_MINUTES} minutes a day and skim Week 1. Each plan week maps Monday to Sunday; Saturday is unscheduled.</p>
+        <p class="sub">Protect ${dailyLoad(paceById(state.settings.pace))} a day and skim Week 1. Pace: ${escapeHTML(paceNote())}.</p>
         ${ritualHTML()}
       </div>`;
   }
@@ -568,20 +592,27 @@ function renderProgress() {
   const today = todayStr();
 
   const heat = WEEKS.map((week) => {
-    const byDay = new Map(WEEK_ITEMS.get(week.week).map((item) => [item.day, item]));
-    const cells = DAY_ORDER.map((day) => {
-      const item = byDay.get(day);
-      if (!item) return '<span class="heat-cell is-empty"></span>';
+    const byDate = new Map();
+    for (const item of WEEK_ITEMS.get(week.week)) {
       const date = dateFor(item);
-      const done = isDone(item.id);
-      let cls = 'heat-cell';
-      if (done) cls += ' is-done';
-      else if (date < today) cls += ' is-missed';
-      if (date === today) cls += ' is-today';
-      const label = `${formatShort(date)} · ${item.text}${done ? ' · done' : ''}`;
-      return `<span class="${cls}" role="img" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}"></span>`;
-    }).join('');
-    return `<div class="heat-col">${cells}</div>`;
+      if (!byDate.has(date)) byDate.set(date, []);
+      byDate.get(date).push(item);
+    }
+    const cells = [...byDate]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, list]) => {
+        const done = list.every((item) => isDone(item.id));
+        let cls = 'heat-cell';
+        if (done) cls += ' is-done';
+        else if (date < today) cls += ' is-missed';
+        if (date === today) cls += ' is-today';
+        const status = done ? ' · done' : list.some((item) => isDone(item.id)) ? ' · partly done' : '';
+        const label = `${formatShort(date)} · ${list.map((item) => item.text).join(' + ')}${status}`;
+        return `<span class="${cls}" role="img" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}"></span>`;
+      });
+    const stacked = cells.length > 0 && cells.length < 7 ? ' is-stacked' : '';
+    while (cells.length < 7) cells.push('<span class="heat-cell is-empty"></span>');
+    return `<div class="heat-col${stacked}">${cells.join('')}</div>`;
   }).join('');
 
   const phaseRows = PHASES.map((phase) => {
@@ -619,8 +650,8 @@ function renderProgress() {
       <div class="stat"><b>${flashStats().streak}</b><span>Card streak</span></div>
     </div>
     <div class="card heat-card">
-      <h3>26-week heatmap</h3>
-      <p class="sub" style="margin-bottom:0">Each column is a week; each cell is a day.</p>
+      <h3>Plan heatmap</h3>
+      <p class="sub" style="margin-bottom:0">Each column is a week; each cell is a study day.</p>
       <div class="heatmap">${heat}</div>
       <div class="legend">
         <span><i class="l-done"></i>Done</span>
@@ -650,6 +681,10 @@ function renderSetup() {
     <section class="card pad-card" id="settings">
       <h3>Schedule</h3>
       <p class="sub">Week 1 · Day 1 starts here. Moving it shifts every session; completed items stay checked.</p>
+      <label class="field"><span>Pace</span>
+        <select id="pace">${PACES.map((pace) => `<option value="${pace.id}"${pace.id === state.settings.pace ? ' selected' : ''}>${escapeHTML(pace.label)} — ${escapeHTML(pace.note)}</option>`).join('')}</select>
+      </label>
+      <p class="field-note">${escapeHTML(paceNote())}</p>
       <label class="field"><span>Start date</span><input type="date" id="start-date" value="${state.settings.startDate}"></label>
       <p class="field-note">First day: ${formatFull(state.settings.startDate)}</p>
       <div class="grid-2">
@@ -872,10 +907,9 @@ function restoreSnapshot() {
     return;
   }
   state.progress = snapshot.progress;
-  state.settings = snapshot.settings;
+  setSettings(snapshot.settings);
   state.flash = snapshot.flash;
   saveProgress(state.progress);
-  saveSettings(state.settings);
   saveFlash(state.flash);
   ui.flashFlipped = false;
   render({ preserveScroll: true });
@@ -945,10 +979,10 @@ async function importBackup(file, mode = 'merge') {
     if (settings && typeof settings === 'object') {
       const next = { ...state.settings };
       if (DATE_RE.test(settings.startDate || '')) next.startDate = settings.startDate;
+      if (DATE_RE.test(settings.pace || '') && PACES.some((pace) => pace.id === settings.pace)) next.pace = settings.pace;
       if (TIME_RE.test(settings.weekdayTime || '')) next.weekdayTime = settings.weekdayTime;
       if (TIME_RE.test(settings.weekendTime || '')) next.weekendTime = settings.weekendTime;
-      state.settings = next;
-      saveSettings(state.settings);
+      setSettings(next);
     }
 
     render({ preserveScroll: true });
@@ -967,8 +1001,7 @@ async function importBackup(file, mode = 'merge') {
 function handleAction(action) {
   switch (action) {
     case 'start-today':
-      state.settings.startDate = todayStr();
-      saveSettings(state.settings);
+      setSettings({ ...state.settings, startDate: todayStr() });
       ui.planSeen = false;
       showToast('Starting today');
       render({ scrollTop: true });
@@ -1094,9 +1127,13 @@ view.addEventListener('input', (event) => {
 
 view.addEventListener('change', (event) => {
   const target = event.target;
-  if (target.id === 'start-date' && DATE_RE.test(target.value)) {
-    state.settings.startDate = target.value;
-    saveSettings(state.settings);
+  if (target.id === 'pace' && PACES.some((pace) => pace.id === target.value)) {
+    setSettings({ ...state.settings, pace: target.value });
+    ui.planSeen = false;
+    render({ preserveScroll: true });
+    showToast(`Pace set to ${paceById(target.value).label}`);
+  } else if (target.id === 'start-date' && DATE_RE.test(target.value)) {
+    setSettings({ ...state.settings, startDate: target.value });
     const isMonday = parseDateStr(target.value).getDay() === 1;
     render({ preserveScroll: true });
     showToast(isMonday ? 'Schedule moved' : 'Schedule moved · Monday starts work best');

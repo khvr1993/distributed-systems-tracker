@@ -1,4 +1,5 @@
 import { DAILY_MINUTES } from './plan-data.js';
+import { parseDateStr } from './util.js';
 
 const DURATION = `PT${DAILY_MINUTES}M`;
 
@@ -18,6 +19,12 @@ function icsDateTime(dateValue, timeValue) {
   const [y, m, d] = dateValue.split('-');
   const [hh, mm] = timeValue.split(':');
   return `${y}${m}${d}T${hh}${mm}00`;
+}
+
+function addMinutes(timeValue, minutes) {
+  const [hh, mm] = timeValue.split(':').map(Number);
+  const total = hh * 60 + mm + minutes;
+  return `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
 }
 
 function escapeICS(value) {
@@ -67,9 +74,9 @@ export function generateICS(entries, settings) {
 
   for (const entry of entries) {
     const { item, date } = entry;
-    const time = item.day === 'sat' || item.day === 'sun'
-      ? settings.weekendTime
-      : settings.weekdayTime;
+    const weekend = [0, 6].includes(parseDateStr(date).getDay());
+    const slot = entries.filter((other) => other.date === date).indexOf(entry);
+    const time = addMinutes(weekend ? settings.weekendTime : settings.weekdayTime, slot * DAILY_MINUTES);
     const label = TYPE_LABEL[item.type] || 'Session';
     const title = `DS W${item.week} · ${label}: ${item.text}`;
     const description = [
