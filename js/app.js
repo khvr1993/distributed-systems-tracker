@@ -9,10 +9,22 @@ import {
 } from './plan-data.js';
 import { SOCRATIC_SKILL_URL } from './study-guides.js';
 import {
+  FLASHCARDS,
+  emptyFlashState,
+  sanitizeFlashState,
+  mergeFlashState,
+  pickCard,
+  nextDueDate,
+  intervalFor,
+  rateCard,
+} from './flashcards.js';
+import {
   loadSettings,
   saveSettings,
   loadProgress,
   saveProgress,
+  loadFlash,
+  saveFlash,
   loadLastBackup,
   loadSnapshot,
   markBackupExported,
@@ -44,10 +56,8 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const DURATION_TEXT = {
   learn: `~${DAILY_MINUTES} min session`,
-  lab: `~${DAILY_MINUTES} min lab`,
   failure: `~${DAILY_MINUTES} min failure read`,
   case: `~${DAILY_MINUTES} min case study`,
-  build: `${DAILY_MINUTES} min build`,
   review: `${DAILY_MINUTES} min teach-back`,
   capstone: `~${DAILY_MINUTES} min capstone`,
 };
@@ -58,6 +68,7 @@ const initialTab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1
 const state = {
   settings: loadSettings(),
   progress: loadProgress(),
+  flash: loadFlash(),
   tab: initialTab,
 };
 
@@ -68,6 +79,8 @@ const ui = {
   overdueOpen: false,
   planSeen: false,
   importMode: 'merge',
+  flashFlipped: false,
+  flashStopDate: null,
 };
 
 const view = document.getElementById('view');
@@ -317,10 +330,74 @@ function backupBadgeHTML() {
   return `<span class="status-badge${days >= 7 ? ' is-warn' : ''}">${escapeHTML(label)}</span>`;
 }
 
+function flashStats() {
+  const dates = new Set(Object.keys(state.flash.days));
+  return {
+    seen: Object.keys(state.flash.cards).length,
+    streak: currentStreak(dates),
+    best: longestStreak(dates),
+  };
+}
+
+function flashCardHTML() {
+  const today = todayStr();
+  const stats = flashStats();
+  const picked = ui.flashStopDate === today ? null : pickCard(state.flash, ALL_ITEMS, today);
+  const head = `<div class="flash-head">
+      <span class="eyebrow">Today’s flashcard · 2 min</span>
+      <span class="flash-meta">${stats.seen}/${TOTAL} seen · ${stats.streak}-day streak</span>
+    </div>`;
+
+  if (!picked) {
+    const allSeen = stats.seen >= TOTAL;
+    const next = nextDueDate(state.flash);
+    const stopped = ui.flashStopDate === today;
+    return `<section class="card pad-card flash-card flash-done">
+        ${head}
+        <h3>${allSeen && !stopped ? 'All caught up' : 'Done for today'}</h3>
+        <p class="sub">${allSeen && next
+          ? `Every card is in rotation. Next review ${formatFull(next)}.`
+          : 'A new card is waiting tomorrow.'}</p>
+      </section>`;
+  }
+
+  const item = ITEM_BY_ID.get(picked.id);
+  const [question, answer] = FLASHCARDS[picked.id];
+  const flipped = ui.flashFlipped;
+  const interval = intervalFor(state.flash, picked.id, picked.kind);
+
+  return `<section class="card pad-card flash-card${flipped ? ' flipped' : ''}" data-flash-card="${item.id}">
+      ${head}
+      <div class="flash-tag">
+        ${chipHTML(item.type)}
+        <span>${picked.kind === 'new' ? 'New' : 'Review'} · Week ${item.week} · ${escapeHTML(item.weekTitle)}</span>
+      </div>
+      <button class="flash-q" type="button" data-flash-flip aria-expanded="${flipped}" aria-label="${flipped ? 'Hide answer' : 'Show answer'}">${escapeHTML(question)}</button>
+      ${flipped ? `<div class="flash-a"><p>${escapeHTML(answer)}</p></div>` : ''}
+      <div class="flash-actions">
+        ${flipped
+          ? `<div class="btn-row">
+              <button class="btn" type="button" data-flash-rate="again" data-id="${item.id}">Again · tomorrow</button>
+              <button class="btn btn-primary" type="button" data-flash-rate="got" data-id="${item.id}">Got it · ${interval} days</button>
+            </div>`
+          : '<p class="flash-hint">Think of your answer first, then tap to reveal.</p>'}
+        <a class="guide-link" href="${escapeHTML(item.refUrl)}" target="_blank" rel="noopener noreferrer">
+          <span>Go deeper: ${escapeHTML(item.refTitle)}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        ${flipped && picked.remaining > 0
+          ? `<p class="flash-more">${picked.remaining} more due today</p>
+             <button class="flash-stop" type="button" data-flash-stop>Done for today</button>`
+          : ''}
+      </div>
+    </section>`;
+}
+
 /* ---------- Today ---------- */
 
 function renderToday() {
   const stats = getStats();
+  const flash = flashStats();
   const today = todayStr();
   const startDate = state.settings.startDate;
   const started = today >= startDate;
@@ -346,10 +423,12 @@ function renderToday() {
           <div class="hero-meta">
             <span class="pill">${stats.done}/${TOTAL} done</span>
             <span class="pill">${stats.streak}-day streak</span>
+            <span class="pill">${flash.streak}-day card streak</span>
           </div>
         </div>
         ${ringHTML(stats.pct)}
       </section>
+      ${flashCardHTML()}
       <div class="card pad-card">
         <h3>Ready to begin?</h3>
         <p class="sub">First session: ${escapeHTML(WEEKS[0].days.mon)}</p>
@@ -360,7 +439,7 @@ function renderToday() {
       </div>
       <div class="card pad-card">
         <h3>Prep while you wait</h3>
-        <p class="sub">Set up a lab repo, protect ${DAILY_MINUTES} minutes a day, and skim Week 1. Each plan week maps Monday to Sunday.</p>
+        <p class="sub">Protect ${DAILY_MINUTES} minutes a day and skim Week 1. Each plan week maps Monday to Sunday; Saturday is unscheduled.</p>
         ${ritualHTML()}
       </div>`;
   }
@@ -373,17 +452,20 @@ function renderToday() {
         <div class="hero-meta">
           <span class="pill">${stats.streak}-day streak</span>
           <span class="pill">${stats.weeksDone}/26 weeks done</span>
+          <span class="pill">${flash.streak}-day card streak</span>
         </div>
       </div>
       ${ringHTML(stats.pct)}
     </section>`;
+
+  html += flashCardHTML();
 
   html += `<div class="section-label"><h3>Today’s plan</h3><span class="count">${doneCount(todays.map((entry) => entry.item))}/${todays.length}</span></div>`;
 
   if (!todays.length) {
     html += `<div class="card rest-card"><strong>${ended ? 'You made it to the end.' : 'Rest or catch up'}</strong>${ended
       ? 'Consolidate your notes, finish any loose ends, and write down what changed in how you think.'
-      : 'Nothing is scheduled today. Use it to review notes or finish an overdue lab.'}</div>`;
+      : 'Nothing is scheduled today. Use it to review notes or finish an overdue session.'}</div>`;
   } else {
     html += todays.map((entry) => taskCard(entry.item, { scope: 'today' })).join('');
   }
@@ -525,6 +607,7 @@ function renderProgress() {
         <div class="hero-meta">
           <span class="pill">${stats.streak}-day streak</span>
           <span class="pill">${stats.activeDays} active day${stats.activeDays === 1 ? '' : 's'}</span>
+          <span class="pill">${flashStats().seen}/${TOTAL} cards seen</span>
         </div>
       </div>
       ${ringHTML(stats.pct)}
@@ -533,6 +616,7 @@ function renderProgress() {
       <div class="stat"><b>${stats.streak}</b><span>Current streak</span></div>
       <div class="stat"><b>${stats.best}</b><span>Best streak</span></div>
       <div class="stat"><b>${stats.activeDays}</b><span>Active days</span></div>
+      <div class="stat"><b>${flashStats().streak}</b><span>Card streak</span></div>
     </div>
     <div class="card heat-card">
       <h3>26-week heatmap</h3>
@@ -733,6 +817,19 @@ function setConfidence(id, value) {
   showToast(cleared ? 'Confidence cleared' : `Confidence ${value}/5 saved`);
 }
 
+function rateFlash(id, rating) {
+  if (!FLASHCARDS[id] || (rating !== 'again' && rating !== 'got')) return;
+  const interval = rating === 'again'
+    ? 1
+    : intervalFor(state.flash, id, state.flash.cards[id] ? 'due' : 'new');
+  rateCard(state.flash, id, rating, todayStr());
+  saveFlash(state.flash);
+  ui.flashFlipped = false;
+  render({ preserveScroll: true });
+  if (navigator.vibrate) navigator.vibrate(8);
+  showToast(rating === 'again' ? 'Card back tomorrow' : `Card back in ${interval} days`);
+}
+
 function exportICS(mode) {
   const today = todayStr();
   let entries = ALL_ITEMS.map((item) => ({ item, date: dateFor(item) }));
@@ -760,6 +857,7 @@ function exportBackup() {
     exportedAt: new Date().toISOString(),
     settings: state.settings,
     progress: state.progress,
+    flashcards: state.flash,
   };
   downloadFile(`ds-tracker-backup-${todayStr()}.json`, 'application/json', JSON.stringify(payload, null, 2));
   markBackupExported();
@@ -775,8 +873,11 @@ function restoreSnapshot() {
   }
   state.progress = snapshot.progress;
   state.settings = snapshot.settings;
+  state.flash = snapshot.flash;
   saveProgress(state.progress);
   saveSettings(state.settings);
+  saveFlash(state.flash);
+  ui.flashFlipped = false;
   render({ preserveScroll: true });
   showToast('Previous progress restored');
 }
@@ -807,8 +908,12 @@ async function importBackup(file, mode = 'merge') {
     for (const [id, entry] of Object.entries(sanitizeProgress(data.progress))) {
       if (ITEM_BY_ID.has(id)) clean[id] = entry;
     }
+    const cleanFlash = sanitizeFlashState(data.flashcards);
+    for (const id of Object.keys(cleanFlash.cards)) {
+      if (!ITEM_BY_ID.has(id)) delete cleanFlash.cards[id];
+    }
 
-    if (!Object.keys(clean).length) {
+    if (!Object.keys(clean).length && !Object.keys(cleanFlash.cards).length) {
       showToast('That backup has no progress to import');
       return;
     }
@@ -818,7 +923,7 @@ async function importBackup(file, mode = 'merge') {
       if (!confirm(`Import ${doneCount} completed item${doneCount === 1 ? '' : 's'}? This replaces current progress. A snapshot is saved so you can undo.`)) {
         return;
       }
-      saveSnapshot({ progress: state.progress, settings: state.settings, reason: 'replace-import' });
+      saveSnapshot({ progress: state.progress, settings: state.settings, flash: state.flash, reason: 'replace-import' });
       state.progress = clean;
     } else {
       const added = Object.keys(clean).filter((id) => clean[id].done && !isDone(id)).length;
@@ -832,6 +937,9 @@ async function importBackup(file, mode = 'merge') {
       state.progress = merged;
     }
     saveProgress(state.progress);
+    state.flash = mode === 'replace' ? cleanFlash : mergeFlashState(state.flash, cleanFlash);
+    saveFlash(state.flash);
+    ui.flashFlipped = false;
 
     const settings = data.settings;
     if (settings && typeof settings === 'object') {
@@ -889,10 +997,14 @@ function handleAction(action) {
       }
       break;
     case 'reset-progress':
-      if (confirm('Reset all progress? A snapshot is saved so you can undo.')) {
-        saveSnapshot({ progress: state.progress, settings: state.settings, reason: 'reset' });
+      if (confirm('Reset all progress and flashcards? A snapshot is saved so you can undo.')) {
+        saveSnapshot({ progress: state.progress, settings: state.settings, flash: state.flash, reason: 'reset' });
         state.progress = {};
+        state.flash = emptyFlashState();
+        ui.flashFlipped = false;
+        ui.flashStopDate = null;
         saveProgress(state.progress);
+        saveFlash(state.flash);
         render({ preserveScroll: true });
         showToast('Progress reset', restoreSnapshot);
       }
@@ -929,6 +1041,24 @@ async function copyPrompt(id) {
 /* ---------- Events ---------- */
 
 view.addEventListener('click', (event) => {
+  const flip = event.target.closest('[data-flash-flip]');
+  if (flip) {
+    ui.flashFlipped = true;
+    render({ preserveScroll: true });
+    document.querySelector('[data-flash-rate="got"]')?.focus({ preventScroll: true });
+    return;
+  }
+  const rate = event.target.closest('[data-flash-rate]');
+  if (rate) {
+    rateFlash(rate.dataset.id, rate.dataset.flashRate);
+    return;
+  }
+  if (event.target.closest('[data-flash-stop]')) {
+    ui.flashStopDate = todayStr();
+    ui.flashFlipped = false;
+    render({ preserveScroll: true });
+    return;
+  }
   const check = event.target.closest('[data-check]');
   if (check) {
     toggleItem(check.dataset.check);

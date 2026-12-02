@@ -14,11 +14,6 @@ export const SESSION_REFS = {
     `${KPS}#rest-graphql-grpc`,
     'Compare REST resource semantics, GraphQL flexible client queries, and gRPC over HTTP/2 (binary Protobuf framing, multiplexed streams, and low-latency RPC).',
   ],
-  'w1-wed': [
-    'gRPC Core Concepts & TCP Timeouts',
-    'https://grpc.io/docs/what-is-grpc/core-concepts/',
-    'Always bound socket dial, read, and write deadlines—unbounded TCP connections leak file descriptors and stall thread/goroutine pools under packet loss.',
-  ],
   'w1-thu': [
     'System Design: Proxy & Load Balancing',
     `${KPS}#load-balancing`,
@@ -28,11 +23,6 @@ export const SESSION_REFS = {
     'System Design: DNS Caching & Resolution',
     `${KPS}#domain-name-system-dns`,
     'Stale or expired DNS caches, NXDOMAIN caching, and TCP SYN/connection-pool exhaustion can trigger cascading retries across upstream services.',
-  ],
-  'w1-sat': [
-    'Go httputil.ReverseProxy Docs',
-    'https://pkg.go.dev/net/http/httputil#ReverseProxy',
-    'Build a reverse proxy with round-robin/least-connections balancing, active health checks, and explicit transport timeouts.',
   ],
 
   // Week 2 — Time, Ordering, Consistency
@@ -51,20 +41,10 @@ export const SESSION_REFS = {
     'https://jepsen.io/consistency',
     'Linearizability guarantees real-time single-copy semantics; sequential preserves a global order; causal preserves cause-effect; eventual converges without writes.',
   ],
-  'w2-thu': [
-    'Patterns of Distributed Systems: Version Vector',
-    'https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html',
-    'Simulate clock drift across 3 nodes to observe why wall-clock Last-Write-Wins silently drops updates when logical clocks would flag a conflict.',
-  ],
   'w2-fri': [
     'Jepsen: Consistency & Ordering Guarantees',
     'https://jepsen.io/consistency',
     'Out-of-order chat messages or double-spent balances happen when concurrent writes rely on unsynchronized client/server wall clocks.',
-  ],
-  'w2-sat': [
-    'Patterns of Distributed Systems: Version Vector',
-    'https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html',
-    'Emit events across simulated nodes, propagate vector clocks on send/receive, and verify causal vs concurrent pairs automatically.',
   ],
 
   // Week 3 — Theory, CAP & Scalability
@@ -83,20 +63,10 @@ export const SESSION_REFS = {
     'https://martinfowler.com/articles/patterns-of-distributed-systems/quorum.html',
     'When read quorum R + write quorum W > N, at least one replica overlaps, letting readers see the latest written version (assuming version checks/read repair).',
   ],
-  'w3-thu': [
-    'Patterns of Distributed Systems: Quorum',
-    'https://martinfowler.com/articles/patterns-of-distributed-systems/quorum.html',
-    'Model N, W, R combinations, sloppy quorums, and hinted handoff to see how quorum overlap breaks under node failures or concurrent writes.',
-  ],
   'w3-fri': [
     "Amazon's Dynamo Paper (2007)",
     'https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html',
     'Dynamo prioritizes always-writable AP availability with consistent hashing, sloppy quorums, and vector clocks—contrasting sharply with CP stores.',
-  ],
-  'w3-sat': [
-    "Amazon's Dynamo Paper (2007)",
-    'https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html',
-    'Simulate 3 nodes with tunable R/W quorums, kill 1 node, and verify strict vs sloppy quorum read/write behavior.',
   ],
 
   // Week 4 — Consensus Intro
@@ -110,11 +80,6 @@ export const SESSION_REFS = {
     'https://raft.github.io/',
     'Raft decomposes consensus into randomized-timeout leader election, monotonic term numbers, and log replication committed once stored on a majority.',
   ],
-  'w4-wed': [
-    'Raft Consensus Visualization & Paper',
-    'https://raft.github.io/',
-    'Implement Follower/Candidate/Leader state transitions, RequestVote RPCs, and election timeouts so split votes resolve cleanly.',
-  ],
   'w4-thu': [
     'How to do Distributed Locking (Martin Kleppmann)',
     'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html',
@@ -124,11 +89,6 @@ export const SESSION_REFS = {
     'Patterns of Distributed Systems: Time-Bound Lease',
     'https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html',
     'Analyze how two leaders believing they hold a lock simultaneously corrupt data unless fenced by a consensus-backed epoch/term token.',
-  ],
-  'w4-sat': [
-    'Raft Consensus Visualization & Paper',
-    'https://raft.github.io/',
-    'Run a 3-node Raft election demo, kill the leader, verify a single new leader wins in the next term, and test stale-term rejection.',
   ],
 
   // Week 5 — Storage & Storage Engines
@@ -142,11 +102,6 @@ export const SESSION_REFS = {
     'https://martinfowler.com/articles/patterns-of-distributed-systems/wal.html',
     'A Write-Ahead Log (WAL) makes in-memory MemTable writes durable before flushing sorted immutable SSTables; dense vs sparse indexes control lookup I/O.',
   ],
-  'w5-wed': [
-    'The Log-Structured Merge-Tree (LSM-Tree Paper)',
-    'https://www.cs.umb.edu/~poneil/lsmtree.pdf',
-    'Build a minimal MemTable + WAL + SSTable flush + Bloom filter KV store to experience sequential write throughput vs multi-file reads.',
-  ],
   'w5-thu': [
     'The Log-Structured Merge-Tree (LSM-Tree Paper)',
     'https://www.cs.umb.edu/~poneil/lsmtree.pdf',
@@ -156,11 +111,6 @@ export const SESSION_REFS = {
     'The Log-Structured Merge-Tree (LSM-Tree Paper)',
     'https://www.cs.umb.edu/~poneil/lsmtree.pdf',
     'When compaction falls behind heavy ingest, L0 files pile up and databases deliberately stall writes to protect read latency and disk space.',
-  ],
-  'w5-sat': [
-    'Patterns of Distributed Systems: Write-Ahead Log',
-    'https://martinfowler.com/articles/patterns-of-distributed-systems/wal.html',
-    'Persist keys to disk with WAL crash recovery, SSTable compaction, and a sparse index for fast point lookups.',
   ],
 
   // Week 6 — Replication
@@ -179,20 +129,10 @@ export const SESSION_REFS = {
     'https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html',
     'Leaderless writes fan out to all replicas in parallel; read repair and anti-entropy Merkle trees converge divergent replicas in the background.',
   ],
-  'w6-thu': [
-    'System Design: Database Replication',
-    `${KPS}#database-replication`,
-    'Replicate writes across 3 KV nodes, terminate the leader mid-traffic, promote a follower, and observe whether any acknowledged writes were lost.',
-  ],
   'w6-fri': [
     'System Design: Synchronous vs Asynchronous Replication',
     `${KPS}#database-replication`,
     'Reproduce a stale-read bug (e.g., user updates profile then reloads old data from a lagging replica) and fix it via session-pinned reads or monotonic LSNs.',
-  ],
-  'w6-sat': [
-    'System Design: Database Replication',
-    `${KPS}#database-replication`,
-    'Implement a replicated KV cluster supporting replication logs, follower catch-up, and automated/scripted leader failover.',
   ],
 
   // Week 7 — Partitioning & Sharding
@@ -211,20 +151,10 @@ export const SESSION_REFS = {
     `${KPS}#sharding`,
     'Avoid dynamic hash-mod rebalancing traps; use fixed virtual partitions or key splitting with rate-limited background data migration for hot partitions.',
   ],
-  'w7-thu': [
-    'System Design: Consistent Hashing',
-    `${KPS}#consistent-hashing`,
-    'Build a consistent hash ring with configurable virtual nodes and measure standard deviation of key distribution as nodes join and leave.',
-  ],
   'w7-fri': [
     'System Design: Sharding (Hot Partitions)',
     `${KPS}#sharding`,
     'A celebrity entity or busy city center can saturate a single shard; mitigate with salted keys, request coalescing, or adaptive sub-sharding.',
-  ],
-  'w7-sat': [
-    'System Design: Sharding & Consistent Hashing',
-    `${KPS}#consistent-hashing`,
-    'Build a multi-shard KV router with virtual nodes and online shard rebalancing without dropping in-flight lookups.',
   ],
 
   // Week 8 — Data Models & Transactions
@@ -243,20 +173,10 @@ export const SESSION_REFS = {
     `${KPS}#sql-vs-nosql-databases`,
     'Match workloads to SQL vs NoSQL (Document, KV, Wide-column, Graph, Time-series); precompute expensive joins with materialized views and eliminate N+1 query loops.',
   ],
-  'w8-thu': [
-    'Microservices Patterns: Saga Pattern',
-    'https://microservices.io/patterns/data/saga.html',
-    'Implement an orchestrated or choreographed Saga with idempotent steps and compensating rollbacks when inventory or payment fails.',
-  ],
   'w8-fri': [
     'System Design: Two-Phase Commit Problems',
     `${KPS}#distributed-transactions`,
     'Walk through what happens when a 2PC coordinator crashes right after participants vote Yes: locks stay held indefinitely until recovery.',
-  ],
-  'w8-sat': [
-    'Microservices Patterns: Saga & Transactional Outbox',
-    'https://microservices.io/patterns/data/saga.html',
-    'Build an order service using an outbox table + Saga orchestrator so failed downstream payments reliably trigger stock compensation.',
   ],
 
   // Week 9 — Queues & Pub/Sub
@@ -270,11 +190,6 @@ export const SESSION_REFS = {
     `${KPS}#publish-subscribe`,
     'Pub/Sub decouples producers from independent subscribers using topic fanout, push vs pull delivery, attribute filtering, and durable subscriptions.',
   ],
-  'w9-wed': [
-    'AWS SQS: Visibility Timeout Mechanics',
-    'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html',
-    'Build an in-memory/persistent queue where leased messages become invisible until ACK or timeout expiry, routing repeated failures to a DLQ.',
-  ],
   'w9-thu': [
     'System Design: Message Queues & Backpressure',
     `${KPS}#message-queues`,
@@ -284,11 +199,6 @@ export const SESSION_REFS = {
     'System Design: Poison-pill Messages',
     `${KPS}#message-queues`,
     'A malformed payload that crashes consumers in an infinite retry loop starves healthy messages; cap receive counts and quarantine to a DLQ.',
-  ],
-  'w9-sat': [
-    'System Design: Message Queues',
-    `${KPS}#message-queues`,
-    'Build a reliable queue server supporting enqueue, lease with visibility timeout, ACK/NACK, max-retries, and Dead-Letter Queue inspection.',
   ],
 
   // Week 10 — Streaming, Kafka & EDA
@@ -307,20 +217,10 @@ export const SESSION_REFS = {
     `${KPS}#event-sourcing`,
     'EDA reacts to domain events; Event Sourcing stores immutable state transitions as the source of truth; CQRS separates write models from optimized read projections.',
   ],
-  'w10-thu': [
-    'Apache Kafka Documentation: Quickstart & Consumers',
-    'https://kafka.apache.org/documentation/',
-    'Run 2 producers and 2 consumers on a multi-partition topic, verify partition assignment by key, and observe rebalance behavior when 1 consumer stops.',
-  ],
   'w10-fri': [
     'Apache Kafka Documentation: Consumer Group Rebalancing',
     'https://kafka.apache.org/documentation/',
     'Long processing pauses exceed max.poll.interval.ms, kicking consumers out and triggering a stop-the-world rebalance storm; use cooperative sticky assignors.',
-  ],
-  'w10-sat': [
-    'System Design: Event-Driven Architecture & CQRS',
-    `${KPS}#command-and-query-responsibility-segregation-cqrs`,
-    'Build an event pipeline publishing domain events to Kafka/a log and projecting them asynchronously into a separate CQRS read view.',
   ],
 
   // Week 11 — Architecture, Real-Time & Scheduling
@@ -339,20 +239,10 @@ export const SESSION_REFS = {
     'https://sre.google/sre-book/handling-overload/',
     'Design priority lanes, weighted fair queuing, and tenant isolation so heavy batch tenants cannot starve latency-sensitive interactive jobs.',
   ],
-  'w11-thu': [
-    'System Design: Message Queues (Task & Delayed Queues)',
-    `${KPS}#message-queues`,
-    'Build a persistent job scheduler supporting delayed execution timestamps, exponential retry backoff, and idempotent worker leases.',
-  ],
   'w11-fri': [
     'AWS Builders Library: Timeouts, Retries & Jitter',
     'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/',
     'Synchronized top-of-the-hour cron jobs create massive traffic spikes; smooth them with deterministic per-tenant jitter windows.',
-  ],
-  'w11-sat': [
-    'System Design: Message Queues & Real-Time Updates',
-    `${KPS}#long-polling-websockets-server-sent-events-sse`,
-    'Build a job scheduler with priority queues, retries, and live job status streaming to clients over SSE or WebSockets.',
   ],
 
   // Week 12 — Coordination at Scale
@@ -371,20 +261,10 @@ export const SESSION_REFS = {
     'https://etcd.io/docs/v3.5/learning/api/',
     'Dynamic config distribution combines versioned snapshots with long-lived Watch streams so services converge quickly without polling storms.',
   ],
-  'w12-thu': [
-    'etcd v3 Learning: Leases & Service Registry',
-    'https://etcd.io/docs/v3.5/learning/api/',
-    'Register service instances in etcd with TTL leases, maintain heartbeats, and watch prefix changes to update an in-memory endpoint list.',
-  ],
   'w12-fri': [
     'System Design: Service Discovery Case Study',
     `${KPS}#service-discovery`,
     'Trace how large microservice fleets handle registry failures: local endpoint caching (fail-static) prevents a registry hiccup from taking down all RPCs.',
-  ],
-  'w12-sat': [
-    'System Design: Service Discovery & Mesh',
-    `${KPS}#service-discovery`,
-    'Build a mini service discovery registry + client watcher with TTL heartbeats, health filtering, and stale-cache fallback.',
   ],
 
   // Week 13 — Failure Patterns
@@ -403,20 +283,10 @@ export const SESSION_REFS = {
     'https://martinfowler.com/bliki/CircuitBreaker.html',
     'Circuit breakers fail fast when downstream error rates spike (Closed -> Open -> Half-Open), while bulkheads isolate connection/thread pools per dependency.',
   ],
-  'w13-thu': [
-    'Martin Fowler: Circuit Breaker',
-    'https://martinfowler.com/bliki/CircuitBreaker.html',
-    'Wrap an RPC client with deadline budgets, jittered retries on transient errors only, and a sliding-window circuit breaker.',
-  ],
   'w13-fri': [
     'AWS Builders Library: Retry Storm Prevention',
     'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/',
     '3 layers of 3x retries multiply traffic by 27x during an outage! Use token-bucket retry budgets so retries never exceed ~10% of normal traffic.',
-  ],
-  'w13-sat': [
-    'AWS Builders Library & Circuit Breaker',
-    'https://martinfowler.com/bliki/CircuitBreaker.html',
-    'Build a reusable resilient RPC client library with deadlines, retry budgets, jittered backoff, circuit breaker, and per-upstream bulkheads.',
   ],
 
   // Week 14 — Idempotency & Exactly-Once
@@ -435,20 +305,10 @@ export const SESSION_REFS = {
     'https://research.google/pubs/the-tail-at-scale/',
     'Send a backup read after the p95 delay (hedged request) and cancel the slower response—only safe when the operation is strictly read-only or idempotent.',
   ],
-  'w14-thu': [
-    'AWS Builders Library: Making Retries Safe with Idempotent APIs',
-    'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
-    'Add Idempotency-Key header middleware handling concurrent in-flight duplicates (409/wait), payload mismatches (422), and cached replay.',
-  ],
   'w14-fri': [
     'System Design: Idempotency in Payments',
     `${KPS}#idempotency`,
     'Walk through a client timeout after the payment gateway charged the card: without an idempotency key, a mobile retry double-charges the customer.',
-  ],
-  'w14-sat': [
-    'AWS Builders Library: Idempotent Payment API',
-    'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
-    'Build a payment ledger API backed by atomic idempotency keys, state-machine guards, and safe concurrent retry handling.',
   ],
 
   // Week 15 — Performance & Caching
@@ -467,20 +327,10 @@ export const SESSION_REFS = {
     `${KPS}#caching`,
     'Compare cache-aside, write-through, write-around, and write-back; LRU/LFU eviction; distributed caches; and singleflight coalescing to prevent stampedes.',
   ],
-  'w15-thu': [
-    'System Design: Caching & Tail Latency',
-    `${KPS}#caching`,
-    'Add a Redis/in-memory cache layer to an API and benchmark p50, p95, and p99 latencies before and after under concurrent load.',
-  ],
   'w15-fri': [
     'System Design: Cache Invalidation & Stampede',
     `${KPS}#caching`,
     'When a hot key expires under 10k RPS, thousands of misses slam the database at once; prevent it with request coalescing (singleflight), jittered TTLs, or early refresh.',
-  ],
-  'w15-sat': [
-    'System Design: Caching & Rate Limiting',
-    `${KPS}#caching`,
-    'Build a cached API with LRU eviction, singleflight stampede protection, and per-key latency instrumentation.',
   ],
 
   // Week 16 — Rate Limiting, API Gateway & Backpressure
@@ -499,20 +349,10 @@ export const SESSION_REFS = {
     'https://sre.google/sre-book/handling-overload/',
     'CPU is a lagging proxy for saturation; autoscale on queue depth, inflight concurrency, and critical-path latency while respecting cooldown windows.',
   ],
-  'w16-thu': [
-    'System Design: Rate Limiting in Distributed Systems',
-    `${KPS}#rate-limiting`,
-    'Implement token bucket and sliding-window rate limiters per user/IP with proper 429 + Retry-After headers and race-safe atomic updates.',
-  ],
   'w16-fri': [
     'AWS Builders Library: Using Load Shedding to Avoid Overload',
     'https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/',
     'Without backpressure or load shedding, queues fill with expired client requests and workers burn 100% CPU doing work whose callers already timed out.',
-  ],
-  'w16-sat': [
-    'System Design: API Gateway & Rate Limiting',
-    `${KPS}#api-gateway`,
-    'Build an API Gateway enforcing route matching, per-tenant token buckets, graceful load shedding, and BFF response shaping.',
   ],
 
   // Week 17 — Observability & Reliability
@@ -526,11 +366,6 @@ export const SESSION_REFS = {
     'https://opentelemetry.io/docs/concepts/signals/traces/',
     'W3C traceparent headers propagate trace IDs across HTTP/RPC/queue boundaries so spans reconstruct the full distributed critical path.',
   ],
-  'w17-wed': [
-    'OpenTelemetry Concepts: Signals & Instrumentation',
-    'https://opentelemetry.io/docs/concepts/signals/traces/',
-    'Instrument a multi-service flow with OpenTelemetry spans and RED metrics (Rate, Errors, Duration) and inspect a slow request trace.',
-  ],
   'w17-thu': [
     'Google SRE Workbook: Alerting on SLOs',
     'https://sre.google/workbook/alerting-on-slos/',
@@ -540,11 +375,6 @@ export const SESSION_REFS = {
     'Google SRE Book: Monitoring Distributed Systems',
     'https://sre.google/sre-book/monitoring-distributed-systems/',
     'Diagnose why a silent failure (dropped queue worker or partial 200 error payload) passed naive health checks without symptom-based SLIs.',
-  ],
-  'w17-sat': [
-    'Google SRE Book: Monitoring Distributed Systems',
-    'https://sre.google/sre-book/monitoring-distributed-systems/',
-    'Add Prometheus-style RED metrics, an SLO burn-rate alert rule, and trace propagation to your earlier KV store.',
   ],
 
   // Week 18 — Deployment, Containers & Ops
@@ -563,20 +393,10 @@ export const SESSION_REFS = {
     `${KPS}#clustering`,
     'Active-passive simplifies write consistency with failover RTO; active-active serves users locally in multiple regions at the cost of cross-region replication conflicts.',
   ],
-  'w18-thu': [
-    'Martin Fowler: Blue-Green & Canary Analysis',
-    'https://martinfowler.com/bliki/BlueGreenDeployment.html',
-    'Shift 5% canary traffic to a new build, compare error/p99 SLIs against baseline, and trigger automated rollback on regression.',
-  ],
   'w18-fri': [
     'Martin Fowler: Feature Toggles & Safe Rollbacks',
     'https://martinfowler.com/articles/feature-toggles.html',
     'Trace a bad deploy with a destructive forward-only DB migration; practice expand-and-contract migrations so rollbacks always stay safe.',
-  ],
-  'w18-sat': [
-    'Martin Fowler: Blue-Green Deployment',
-    'https://martinfowler.com/bliki/BlueGreenDeployment.html',
-    'Containerize a distributed service and wire a CI/CD pipeline with health-gated canary promotion and instant rollback.',
   ],
 
   // Week 19 — Disaster Recovery
@@ -590,11 +410,6 @@ export const SESSION_REFS = {
     'https://principlesofchaos.org/',
     'Define steady-state hypotheses, inject controlled faults (latency, packet loss, process kills) in minimal blast radius, and verify invariants hold.',
   ],
-  'w19-wed': [
-    'Principles of Chaos Engineering',
-    'https://principlesofchaos.org/',
-    'Kill a primary node and inject an asymmetric network partition on your cluster to verify split-brain protection and recovery time.',
-  ],
   'w19-thu': [
     'Google SRE Book: Monitoring & Incident Runbooks',
     'https://sre.google/sre-book/monitoring-distributed-systems/',
@@ -604,11 +419,6 @@ export const SESSION_REFS = {
     'System Design: Disaster Recovery & AZ Outages',
     `${KPS}#disaster-recovery`,
     'Walk through an Availability Zone blackout: DNS/LB health eviction, cross-AZ capacity headroom (N+1), and avoiding cold-cache DB storms in surviving AZs.',
-  ],
-  'w19-sat': [
-    'Principles of Chaos Engineering',
-    'https://principlesofchaos.org/',
-    'Build a repeatable chaos harness that injects latency, 500s, and node kills while asserting zero lost acknowledged writes.',
   ],
 
   // Week 20 — Security
@@ -627,20 +437,10 @@ export const SESSION_REFS = {
     'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html',
     'Keep secrets out of code/env logs; use short-lived dynamic credentials, automated rotation, least-privilege IAM, and tamper-evident audit logs.',
   ],
-  'w20-thu': [
-    'System Design: mTLS Service Identity',
-    `${KPS}#ssl-tls-mtls`,
-    'Generate a local CA, issue client/server certificates, configure mTLS between two RPC services, and verify unauthenticated clients are rejected.',
-  ],
   'w20-fri': [
     'OWASP Secrets Management Cheat Sheet',
     'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html',
     'Contain a leaked JWT/API key: short token TTLs, signing-key rotation, token revocation/blocklists, and audit trail correlation.',
-  ],
-  'w20-sat': [
-    'System Design: mTLS & OAuth/OIDC',
-    `${KPS}#ssl-tls-mtls`,
-    'Build a secure multi-service demo combining edge JWT/OIDC validation with internal mTLS service-to-service verification.',
   ],
 
   // Week 21 — Capstone 1: URL Shortener
@@ -669,11 +469,6 @@ export const SESSION_REFS = {
     `${KPS}#url-shortener`,
     'Trace a KGS crash (standby replica + in-memory key batch cache) and a viral short-URL stampede (singleflight + CDN edge caching).',
   ],
-  'w21-sat': [
-    'System Design Case Study: URL Shortener',
-    `${KPS}#url-shortener`,
-    'Build an end-to-end URL Shortener with Base62/KGS key allocation, cache-aside redirects, rate limiting, and async click counting.',
-  ],
 
   // Week 22 — Capstone 2: Distributed KV + Queue
   'w22-mon': [
@@ -691,20 +486,10 @@ export const SESSION_REFS = {
     `${KPS}#message-queues`,
     'Layer a durable queue abstraction on top of partitioned logs with visibility timeouts, consumer-group offsets, DLQs, and backpressure.',
   ],
-  'w22-thu': [
-    'etcd & Kafka Architecture Reference',
-    'https://etcd.io/docs/v3.5/learning/api/',
-    'Wire service health checks and automated failover between your sharded KV cluster and reliable queue consumers.',
-  ],
   'w22-fri': [
     'Raft Consensus & Rebalance Storms',
     'https://raft.github.io/',
     'Inject a node crash mid-rebalance and verify fencing terms prevent stale shard leaders from serving split-brain writes.',
-  ],
-  'w22-sat': [
-    'Capstone 2: Distributed KV + Queue Integration',
-    `${KPS}#sharding`,
-    'Assemble and load-test your sharded, replicated KV + Queue system while recording p50/p99 latency across a simulated node failure.',
   ],
 
   // Week 23 — Capstone 3: Notification System
@@ -733,11 +518,6 @@ export const SESSION_REFS = {
     'https://martinfowler.com/bliki/CircuitBreaker.html',
     'Handle a third-party SMS/push provider outage cleanly: trip the breaker, spill to fallback providers or delayed retry queues, and avoid thundering retries.',
   ],
-  'w23-sat': [
-    'System Design: Event-Driven Notification Pipeline',
-    `${KPS}#event-driven-architecture-eda`,
-    'Build a multi-channel notification dispatcher with priority queues, per-user rate limits, idempotency, and Prometheus/RED metrics.',
-  ],
 
   // Week 24 — Capstone 4: WhatsApp & Twitter
   'w24-mon': [
@@ -765,11 +545,6 @@ export const SESSION_REFS = {
     `${KPS}#twitter`,
     'Analyze celebrity fan-out amplification and mass WebSocket reconnect storms after a gateway outage (use jittered reconnects + hybrid fan-out).',
   ],
-  'w24-sat': [
-    'System Design Case Studies: WhatsApp & Twitter',
-    `${KPS}#whatsapp`,
-    'Build a WebSocket chat + hybrid timeline prototype supporting online presence, message ordering, and Redis-backed feed fan-out.',
-  ],
 
   // Week 25 — Geo-Scale, Netflix & Uber
   'w25-mon': [
@@ -796,11 +571,6 @@ export const SESSION_REFS = {
     'System Design Case Study: Uber (Dispatch & Surge)',
     `${KPS}#uber`,
     'Ingest high-frequency driver GPS pings into sharded spatial indexes (Quadtrees/Geohash/H3), match nearby drivers atomically, and compute localized surge.',
-  ],
-  'w25-sat': [
-    'System Design Case Studies: Netflix & Uber',
-    `${KPS}#uber`,
-    'Write two complete architecture docs (Netflix + Uber) covering requirements, capacity math, data model, APIs, spatial/CDN architecture, and bottlenecks.',
   ],
 
   // Week 26 — Mock + Review
@@ -844,9 +614,7 @@ export function buildStudyGuide(item) {
     : `Explain ${item.weekTitle} from first principles: core mechanism, key failure mode, and when to choose alternatives.`;
 
   let modeGoal = 'Diagnose my baseline first, ask one Socratic question at a time, and cover core mechanics, edge cases, and architectural tradeoffs before I summarize.';
-  if (item.type === 'lab' || item.type === 'build') {
-    modeGoal = 'Guide me Socratic-style to design the minimal architecture, data structures, and failure test cases first—do not write the solution code unless I ask after answering.';
-  } else if (item.type === 'failure') {
+  if (item.type === 'failure') {
     modeGoal = 'Walk me through this incident step by step: give me initial symptoms and make me diagnose root cause, blast radius, and safe mitigation one question at a time.';
   } else if (item.type === 'case' || item.type === 'capstone') {
     modeGoal = 'Coach me through this as a Socratic system design interview (requirements -> capacity math -> data model & APIs -> high-level design -> bottlenecks), probing each choice one question at a time.';

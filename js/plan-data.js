@@ -17,18 +17,15 @@ export const DAY_OFFSET = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun:
 export const DAILY_MINUTES = 60;
 
 export const RITUAL = [
-  { label: 'Learn', minutes: 25 },
-  { label: 'Build', minutes: 20 },
-  { label: 'Quiz', minutes: 10 },
-  { label: 'Note', minutes: 5 },
+  { label: 'Learn', minutes: 30 },
+  { label: 'Recall', minutes: 15 },
+  { label: 'Note', minutes: 15 },
 ];
 
 export const TYPES = {
   learn: { label: 'Learn' },
-  lab: { label: 'Lab' },
   failure: { label: 'Failure' },
   case: { label: 'Case' },
-  build: { label: 'Build' },
   review: { label: 'Teach-back' },
   capstone: { label: 'Capstone' },
 };
@@ -79,10 +76,8 @@ export const WEEKS = [
     days: {
       mon: 'IP (IPv4/IPv6, public/private), OSI model, DNS, TCP 3-way handshake, UDP',
       tue: 'REST vs GraphQL vs gRPC/Thrift — HTTP/1.1, HTTP/2, streams, multiplexing',
-      wed: 'Lab: Build client/server over TCP, add timeout',
       thu: 'Proxies (forward vs reverse), Load Balancing L4 vs L7, health checks, sticky sessions',
       fri: 'Failure: DNS outage / TCP cascade',
-      sat: 'Weekend Build: Reverse proxy + load balancer in Go',
     },
   },
   {
@@ -92,9 +87,7 @@ export const WEEKS = [
       mon: 'Why clocks are hard — NTP, skew',
       tue: 'Lamport timestamps, Vector clocks',
       wed: 'Linearizable vs Sequential vs Causal vs Eventual — with examples',
-      thu: 'Lab: Simulate 3 nodes with skewed clocks',
       fri: 'Failure: Ordering bug in chat / payments',
-      sat: 'Weekend Build: Vector clock visualizer + consistency checker',
     },
   },
   {
@@ -104,9 +97,7 @@ export const WEEKS = [
       mon: 'CAP theorem formal, Availability (nines, series vs parallel, HA vs fault tolerance)',
       tue: 'PACELC, vertical vs horizontal scalability, active-active vs active-passive clustering',
       wed: 'Quorums: R+W > N',
-      thu: 'Lab: Quorum calculator + simulator',
       fri: 'Case: Dynamo vs CP systems',
-      sat: 'Weekend Build: 3-node quorum simulator',
     },
   },
   {
@@ -115,10 +106,8 @@ export const WEEKS = [
     days: {
       mon: 'Paxos intuition — why it is hard',
       tue: 'Raft: Leader election, Log replication',
-      wed: 'Lab: Raft leader election (simplified)',
       thu: 'Leases, fencing tokens, split-brain',
       fri: 'Failure: Raft split-brain incident',
-      sat: 'Weekend Build: Raft leader election demo (3 nodes)',
     },
   },
   {
@@ -127,10 +116,8 @@ export const WEEKS = [
     days: {
       mon: 'Block vs File vs Object storage (S3), RAID, NAS, HDFS; B-Tree vs LSM Tree',
       tue: 'WAL, SSTables, database indexes (dense, sparse, secondary)',
-      wed: 'Lab: Build simple LSM KV store',
       thu: 'Compaction, write amplification',
       fri: 'Failure: LSM stall',
-      sat: 'Weekend Build: Persistent KV store',
     },
   },
   {
@@ -140,9 +127,7 @@ export const WEEKS = [
       mon: 'Leader-follower (master-slave), async vs sync replication, lag',
       tue: 'Multi-leader (master-master), conflict resolution',
       wed: 'Leaderless replication (Dynamo style)',
-      thu: 'Lab: Replicate KV to 3 nodes, kill leader',
       fri: 'Failure: Replication lag causing stale reads',
-      sat: 'Weekend Build: Replicated KV with failover',
     },
   },
   {
@@ -152,9 +137,7 @@ export const WEEKS = [
       mon: 'Sharding & partitioning strategies (hash, range, list, composite), Database Federation',
       tue: 'Consistent Hashing, virtual nodes',
       wed: 'Rebalancing, hot partitions',
-      thu: 'Lab: Consistent hash ring + rebalance sim',
       fri: 'Failure: Hot shard at Uber scale',
-      sat: 'Weekend Build: Sharded KV store with rebalancing',
     },
   },
   {
@@ -164,9 +147,7 @@ export const WEEKS = [
       mon: 'ACID & BASE, Transactions, 2PC, 3PC, drawbacks',
       tue: 'Sagas, Outbox pattern, Normalization vs Denormalization',
       wed: 'SQL vs NoSQL (Document, KV, Wide-column, Graph, Time-series), Materialized views, N+1 queries',
-      thu: 'Lab: Saga with compensation',
       fri: 'Failure: 2PC blocking',
-      sat: 'Weekend Build: Order service with Saga pattern',
     },
   },
   {
@@ -175,10 +156,8 @@ export const WEEKS = [
     days: {
       mon: 'Message Brokers vs ESB; Queues, visibility timeout, DLQ, ordering guarantees',
       tue: 'Pub/Sub fanout, push vs pull delivery, filtering, durability',
-      wed: 'Lab: Build queue with visibility timeout',
       thu: 'Backpressure, consumer lag',
       fri: 'Failure: Poison pill message',
-      sat: 'Weekend Build: Reliable queue system',
     },
   },
   {
@@ -188,9 +167,7 @@ export const WEEKS = [
       mon: 'Topics, partitions, offsets, brokers',
       tue: 'Producer guarantees, consumer groups, rebalancing',
       wed: 'Event-Driven Architecture (EDA), Event Sourcing, CQRS, exactly-once',
-      thu: 'Lab: 2 producers, 2 consumers on Kafka',
       fri: 'Failure: Kafka rebalance storm',
-      sat: 'Weekend Build: Event pipeline',
     },
   },
   {
@@ -200,9 +177,7 @@ export const WEEKS = [
       mon: 'N-tier architecture, Monoliths vs Modular Monoliths vs Microservices, Batch vs Stream',
       tue: 'Long polling, WebSockets, Server-Sent Events (SSE); work queues, cron, delayed jobs',
       wed: 'Scheduling, priorities, fairness',
-      thu: 'Lab: Job scheduler with retries',
       fri: 'Failure: Thundering herd on cron',
-      sat: 'Weekend Build: Job scheduler',
     },
   },
   {
@@ -212,9 +187,7 @@ export const WEEKS = [
       mon: 'Service Discovery (client vs server-side, Consul/etcd/ZooKeeper), Service Mesh',
       tue: 'Distributed locks, leader election libraries',
       wed: 'Configuration distribution',
-      thu: 'Lab: Use etcd for service registry',
       fri: 'Case: How Uber does service discovery',
-      sat: 'Weekend Build: Mini service mesh discovery',
     },
   },
   {
@@ -224,9 +197,7 @@ export const WEEKS = [
       mon: 'Partial failure, timeouts',
       tue: 'Retries, exponential backoff + jitter',
       wed: 'Circuit breaker, bulkhead',
-      thu: 'Lab: Add retry+breaker to RPC client',
       fri: 'Failure: Retry storm DDoS',
-      sat: 'Weekend Build: Resilient RPC client library',
     },
   },
   {
@@ -236,9 +207,7 @@ export const WEEKS = [
       mon: 'At-most-once, at-least-once, exactly-once',
       tue: 'Idempotency keys, dedup store',
       wed: 'Hedged requests',
-      thu: 'Lab: Make API idempotent',
       fri: 'Failure: Duplicate charge',
-      sat: 'Weekend Build: Payment API with idempotency',
     },
   },
   {
@@ -248,9 +217,7 @@ export const WEEKS = [
       mon: 'Latency, throughput, Little’s Law',
       tue: 'Tail latency, p50/p99, hedging, batching',
       wed: 'Caching (write-through/around/back), eviction (LRU/LFU), distributed cache, stampede',
-      thu: 'Lab: Add cache + measure p99',
       fri: 'Failure: Cache stampede',
-      sat: 'Weekend Build: Cached, rate-limited API',
     },
   },
   {
@@ -260,9 +227,7 @@ export const WEEKS = [
       mon: 'Rate limiting: token/leaky bucket, fixed/sliding window, sliding log, distributed races',
       tue: 'API Gateway & BFF pattern, Backpressure, load shedding, graceful degradation',
       wed: 'Autoscaling signals',
-      thu: 'Lab: Rate limiter per user/IP',
       fri: 'Failure: No backpressure cascade',
-      sat: 'Weekend Build: API Gateway with limits',
     },
   },
   {
@@ -271,10 +236,8 @@ export const WEEKS = [
     days: {
       mon: 'Metrics: RED/USE, SLA/SLO/SLI, Error Budget',
       tue: 'Tracing: spans, context propagation',
-      wed: 'Lab: Add OpenTelemetry to service',
       thu: 'Alerting, burn rate alerts',
       fri: 'Failure: Silent failure, no metrics',
-      sat: 'Weekend Build: Dashboard + alerts for your KV store',
     },
   },
   {
@@ -284,9 +247,7 @@ export const WEEKS = [
       mon: 'VMs & Hypervisors vs Containers; Blue-Green, Canary, Rolling',
       tue: 'Feature Flags, Config, Rollback',
       wed: 'Multi-region, active-active vs active-passive',
-      thu: 'Lab: Deploy with canary analysis',
       fri: 'Failure: Bad deploy, no rollback',
-      sat: 'Weekend Build: CI/CD pipeline for distributed service',
     },
   },
   {
@@ -295,10 +256,8 @@ export const WEEKS = [
     days: {
       mon: 'RPO/RTO, backup, Cold/Warm/Hot site, cross-region replication',
       tue: 'Chaos engineering, fault injection',
-      wed: 'Lab: Kill nodes, partition network',
       thu: 'Runbooks',
       fri: 'Failure: AZ outage',
-      sat: 'Weekend Build: Chaos test harness',
     },
   },
   {
@@ -308,9 +267,7 @@ export const WEEKS = [
       mon: 'AuthN/AuthZ, OAuth 2.0, OpenID Connect (OIDC), SSO/SAML, JWT',
       tue: 'SSL/TLS handshake, mTLS, service identity',
       wed: 'Secrets management, audit logs',
-      thu: 'Lab: Add mTLS to RPC',
       fri: 'Failure: Token leak',
-      sat: 'Weekend Build: Secure service mesh demo',
     },
   },
   {
@@ -322,7 +279,6 @@ export const WEEKS = [
       wed: 'Capstone 1 — URL Shortener: caching, data partitioning, DB cleanup, rate limiting',
       thu: 'Capstone 1 — URL Shortener: analytics pipeline, security, bottleneck analysis',
       fri: 'Failure: KGS single point of failure / hot short-URL cache miss',
-      sat: 'Weekend Build: Working URL Shortener with KGS, cache & rate limiter',
     },
   },
   {
@@ -332,9 +288,7 @@ export const WEEKS = [
       mon: 'Capstone 2 — KV Store: requirements, estimation, Raft leader election, WAL + SSTables',
       tue: 'Capstone 2 — KV Store: consistent hashing sharding, replication & read/write quorums',
       wed: 'Capstone 2 — Distributed Queue: visibility timeout, DLQ, consumer groups & backpressure',
-      thu: 'Lab: Integrate sharded KV + reliable queue with health checks & failover',
       fri: 'Failure: Split-brain / rebalance storm during node failure',
-      sat: 'Weekend Build: End-to-end Distributed KV + Queue demo & load test',
     },
   },
   {
@@ -346,7 +300,6 @@ export const WEEKS = [
       wed: 'Capstone 3 — Real-time delivery (WebSockets/SSE/APNs/FCM), retries, DLQ & idempotency',
       thu: 'Capstone 3 — Per-user/channel rate limiting, circuit breakers & observability',
       fri: 'Failure: Provider outage / notification retry storm',
-      sat: 'Weekend Build: Multi-channel notification dispatcher with rate limits & metrics',
     },
   },
   {
@@ -358,7 +311,6 @@ export const WEEKS = [
       wed: 'Case Study: Twitter — data model, APIs, fan-out on write vs read (celebrity problem)',
       thu: 'Case Study: Twitter — timeline ranking, retweets, search indexing & Redis caching',
       fri: 'Failure: Celebrity tweet fan-out storm / chat reconnection thundering herd',
-      sat: 'Weekend Build: Real-time chat + timeline prototype over WebSockets',
     },
   },
   {
@@ -370,7 +322,6 @@ export const WEEKS = [
       wed: 'Case Study: Netflix — video upload/transcoding, HLS/DASH streaming, CDN & geo-blocking',
       thu: 'Case Study: Netflix — recommendations, caching, bandwidth estimation & bottlenecks',
       fri: 'Case Study: Uber — location tracking, ride matching (Quadtrees/Geohash), dispatch & surge',
-      sat: 'Weekend: Write 2 full design docs (Netflix + Uber) with estimations & bottlenecks',
     },
   },
   {
@@ -387,11 +338,9 @@ export const WEEKS = [
 ];
 
 function typeFor(day, text) {
-  if (/^Lab:/i.test(text)) return 'lab';
   if (/^Failure:/i.test(text)) return 'failure';
   if (/^Case(?:\s+Study)?:/i.test(text)) return 'case';
   if (/^Capstone/i.test(text)) return 'capstone';
-  if (day === 'sat') return 'build';
   if (day === 'sun') return 'review';
   return 'learn';
 }
@@ -404,7 +353,7 @@ export function getItems() {
 
     if (!days.sun && week.week < 26) {
       days.sun = week.week >= 21 && week.week <= 24
-        ? `Teach-back (${DAILY_MINUTES} min): demo your capstone and explain its design tradeoffs.`
+        ? `Teach-back (${DAILY_MINUTES} min): walk through your capstone design and defend its tradeoffs.`
         : `Teach-back (${DAILY_MINUTES} min): explain “${week.title}” like you are teaching a new grad.`;
     }
 

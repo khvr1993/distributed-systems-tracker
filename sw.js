@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ds-tracker-v7';
+const CACHE_NAME = 'ds-tracker-v9';
 
 const APP_SHELL = [
   './',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './js/app.js',
   './js/plan-data.js',
   './js/study-guides.js',
+  './js/flashcards.js',
   './js/store.js',
   './js/util.js',
   './js/ics.js',

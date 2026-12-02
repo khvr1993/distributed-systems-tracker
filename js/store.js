@@ -1,7 +1,11 @@
 import { nextMonday } from './util.js';
+import { emptyFlashState, sanitizeFlashState, FLASHCARDS } from './flashcards.js';
+
+const FLASHCARD_IDS = new Set(Object.keys(FLASHCARDS));
 
 const SETTINGS_KEY = 'dst.settings.v1';
 const PROGRESS_KEY = 'dst.progress.v1';
+const FLASH_KEY = 'dst.flash.v1';
 const SNAPSHOT_KEY = 'dst.snapshot.v1';
 const LAST_BACKUP_KEY = 'dst.lastbackup.v1';
 
@@ -83,12 +87,25 @@ export function saveProgress(progress) {
   writeJSON(PROGRESS_KEY, progress);
 }
 
-export function saveSnapshot({ progress, settings, reason }) {
+export function loadFlash() {
+  const clean = sanitizeFlashState(readJSON(FLASH_KEY));
+  for (const id of Object.keys(clean.cards)) {
+    if (!FLASHCARD_IDS.has(id)) delete clean.cards[id];
+  }
+  return clean;
+}
+
+export function saveFlash(flash) {
+  writeJSON(FLASH_KEY, flash);
+}
+
+export function saveSnapshot({ progress, settings, flash, reason }) {
   return writeJSON(SNAPSHOT_KEY, {
     at: new Date().toISOString(),
     reason: typeof reason === 'string' ? reason : 'manual',
     progress,
     settings,
+    flash: flash || emptyFlashState(),
   });
 }
 
@@ -100,6 +117,7 @@ export function loadSnapshot() {
     reason: typeof stored.reason === 'string' ? stored.reason : 'unknown',
     progress: sanitizeProgress(stored.progress),
     settings: sanitizeSettings(stored.settings),
+    flash: sanitizeFlashState(stored.flash),
   };
 }
 

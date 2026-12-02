@@ -1,4 +1,5 @@
 import { DAY_LABELS, getItems } from '../js/plan-data.js';
+import { FLASHCARDS } from '../js/flashcards.js';
 import { addDays } from '../js/util.js';
 
 const topic = (process.env.NTFY_TOPIC || '').trim();
@@ -37,7 +38,13 @@ if (!due.length) {
 }
 
 const lines = due.map((item) => `• ${DAY_LABELS[item.day]} — ${item.text}`);
-const body = [`Week ${due[0].week} · ${due[0].weekTitle}`, ...lines].join('\n');
+const card = FLASHCARDS[due[0].id];
+const body = [
+  `Week ${due[0].week} · ${due[0].weekTitle}`,
+  ...lines,
+  '',
+  card ? `Flashcard: ${card[0]}` : '',
+].filter(Boolean).join('\n');
 
 const response = await fetch(`${server}/${encodeURIComponent(topic)}`, {
   method: 'POST',

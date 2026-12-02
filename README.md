@@ -1,14 +1,15 @@
 # DS Tracker
 
-A mobile-first tracker for a 26-week distributed systems study plan (180 sessions across 6 phases). No accounts, no backend, no build step — your progress stays in your browser and the app works offline.
+A mobile-first tracker for a 26-week distributed systems study plan (134 study-only sessions across 6 phases: concepts, failure case studies, and Sunday teach-backs — no labs or builds). No accounts, no backend, no build step — your progress stays in your browser and the app works offline.
 
 ## What's inside
 
-- **Today** — the day's sessions, overdue catch-up list, current streak, overall progress ring, plus an expandable study reference link, 1-tap Socratic AI prompt, note, and 1–5 confidence rating on every session.
+- **Today** — a 2-minute flashcard (reveal, then *Again* or *Got it*, with spaced repetition), the day's sessions, overdue catch-up list, current streak, overall progress ring, plus an expandable study reference link, 1-tap Socratic AI prompt, note, and 1–5 confidence rating on every session.
 - **Plan** — all 26 weeks grouped by phase; check off any session early or late.
 - **Progress** — overall completion, current/best streak, 26×7 heatmap, and the 26-week roadmap by phase.
 - **Setup** — schedule, calendar reminders, JSON backup/import (notes and confidence included), Socratic AI tutor setup, install, and reset. Replace and reset keep a snapshot you can undo.
 - **Learning log** — notes and confidence ratings feed a weak-topics list on Today, including the Sunday teach-back.
+- **Daily flashcard** — one card per plan session (134 total), authored in plain English: a question, a short answer, and a "go deeper" link to the session's reference. Cards are independent of plan progress, so a broken study streak never blocks them. See [Flashcards](#flashcards).
 - **Socratic AI Tutor** — each session includes a `socratic-tutor` prompt; install the skill from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor). In Command Code, invoke `/socratic-tutor` and paste the session prompt after it; the prompt also tells other agents how to fall back if the skill is unavailable.
 
 The plan covers: networking (IP/OSI/DNS/TCP/UDP, REST/GraphQL/gRPC, WebSockets/SSE, proxies, load balancing), time and ordering, CAP/PACELC/availability/scalability, consensus (Paxos/Raft), storage (block/file/object, B-Tree/LSM), replication, partitioning/sharding/federation, SQL/NoSQL/normalization/transactions, queues/pub-sub/Kafka/EDA/event sourcing/CQRS, scheduling, coordination, failure patterns, idempotency, performance/caching, rate limiting/API gateway, observability, containers/deployment, disaster recovery, security (OAuth/OIDC/SSO/TLS/mTLS), geohashing/quadtrees, plus capstones and case studies (URL Shortener, Distributed KV + Queue, Notification System, WhatsApp, Twitter, Netflix, and Uber).
@@ -38,7 +39,7 @@ No build or CI is required for hosting. Everything is static.
 - Progress saves automatically in `localStorage` on that device.
 - Open a session's study guide to add a one-line note and rate confidence 1–5; low-confidence topics surface in the weak-topics list before the Sunday teach-back.
 - Use **Setup → Backup** to move data between phones/browsers.
-- Each session includes the 60-minute daily ritual: learn 25 min, build 20 min, quiz 10 min, note 5 min. Friday adds a postmortem; Sunday is the 60-minute teach-back.
+- Each session includes the 60-minute daily ritual: learn 30 min, recall 15 min, note 15 min. Friday adds a postmortem; Sunday is the 60-minute teach-back. Saturday is unscheduled.
 
 ## Reminders
 
@@ -68,7 +69,16 @@ The repo includes [`.github/workflows/reminder.yml`](.github/workflows/reminder.
 4. Default schedule is **02:30 UTC ≈ 08:00 IST**; edit the cron in the workflow if needed.
 5. Test immediately with **Actions → Daily study reminder → Run workflow**.
 
-Limitations: this sends the day's scheduled sessions; it can't know which items you checked because progress is stored only on your device. It is a nudge, not a sync service.
+Limitations: this sends the day's scheduled sessions; it can't know which items you checked because progress is stored only on your device. It is a nudge, not a sync service. The push also includes the flashcard for the first session of the day; the app may show a different card if you have due reviews or have already seen that one.
+
+## Flashcards
+
+- The card at the top of **Today** is the smallest unit of study: read the question, think of your answer, tap to reveal, then rate it.
+- **Again** brings the card back tomorrow. **Got it** schedules it in 3, 7, 16, 35, 70, then 150 days.
+- One new card is introduced per day, in plan order. Due reviews come first and are unlimited; when more than one is due you can stop after any card with *Done for today*.
+- The card streak counts days with at least one rating, separately from the session streak.
+- Progress lives in `localStorage` and is included in JSON backup/import and in the undo snapshot for replace/reset.
+- To edit cards, change `FLASHCARDS` in `js/flashcards.js` (keys are session ids) and bump `CACHE_NAME` in `sw.js`. `npm test` checks that every session has a card.
 
 ## Testing
 
@@ -85,7 +95,9 @@ index.html               app shell
 css/styles.css           mobile-first UI, dark/light themes
 js/plan-data.js          the 26-week plan (edit here to customize)
 js/app.js                views, scheduling, streaks, check-ins, settings
-js/store.js              localStorage settings/progress
+js/study-guides.js      per-session reference link, summary, Socratic prompt
+js/flashcards.js        134 flashcards + spaced-repetition scheduler
+js/store.js              localStorage settings/progress/flashcards
 js/util.js               date + download helpers
 js/ics.js                calendar export
 sw.js                    offline cache (PWA)

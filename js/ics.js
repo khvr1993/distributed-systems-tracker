@@ -4,10 +4,8 @@ const DURATION = `PT${DAILY_MINUTES}M`;
 
 const TYPE_LABEL = {
   learn: 'Learn',
-  lab: 'Lab',
   failure: 'Failure day',
   case: 'Case study',
-  build: 'Build',
   review: 'Teach-back',
   capstone: 'Capstone',
 };
