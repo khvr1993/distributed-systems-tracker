@@ -515,12 +515,6 @@ function renderToday() {
       </details>`;
   }
 
-  html += `<div class="card pad-card">
-      <h3>Daily ritual</h3>
-      <p class="sub">Anchor the session — the checkmark is the smallest unit of progress.</p>
-      ${ritualHTML()}
-    </div>`;
-
   html += weakTopicsHTML(isSunday);
 
   return html;
